@@ -479,11 +479,18 @@ class _StormChatRoomScreenState extends State<StormChatRoomScreen> {
             ListTile(
               leading: const Icon(Icons.videocam, color: Color(0xFFCB0002)),
               title: const Text('Choose Video'),
+              subtitle: const Text('Max size: 1GB'),
               onTap: () async {
                 Navigator.pop(context);
                 final XFile? video = await picker.pickVideo(source: ImageSource.gallery);
                 if (video != null) {
-                  _uploadFile(File(video.path), 'video');
+                  final file = File(video.path);
+                  final fileSize = await file.length();
+                  if (fileSize > 1024 * 1024 * 1024) {
+                    _showError('Video size exceeds 1GB limit');
+                    return;
+                  }
+                  _uploadFile(file, 'video');
                 }
               },
             ),
